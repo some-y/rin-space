@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rin Space — Your Music Space</title>
+<style>
+:root {
+  --bg:#101713;
+  --panel:#19251e;
+  --accent:#b8f36b;
+  --text:#f4f7f2;
+  --muted:#9aa99e;
+  --radius:18px;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--text);
+  font:14px Arial,sans-serif;overflow:hidden;
+}
+button {cursor:pointer;border:0;color:inherit;font:inherit}
+.app {
+  height:100vh;padding:10px;display:grid;gap:10px;
+  grid-template-columns:225px 1fr;
+  grid-template-rows:1fr 85px;
+}
+.sidebar,.main,.player {
+  background:var(--panel);border-radius:var(--radius);
+}
+.sidebar {padding:20px;display:flex;flex-direction:column;gap:25px}
+.logo {font-size:22px;font-weight:bold;letter-spacing:4px}
+.logo span {color:var(--accent)}
+.nav button {
+  display:block;width:100%;text-align:left;
+  background:transparent;padding:13px;border-radius:10px;
+  color:var(--muted);margin:3px 0;
+}
+.nav button:hover,.nav button.active {
+  background:#ffffff12;color:white;
+}
+.main {
+  overflow:auto;
+  background:linear-gradient(160deg,#263e2d,#121a15);
+}
+.top {
+  padding:20px;display:flex;justify-content:space-between;
+  align-items:center;position:sticky;top:0;
+  background:#17231de8;backdrop-filter:blur(12px);
+}
+input {accent-color:var(--accent)}
+.search {
+  border-radius:30px;padding:12px 17px;
+  background:#ffffff12;color:white;border:1px solid #ffffff20;
+  width:min(350px,60%);
+}
+.content {padding:25px}
+.hero {
+  min-height:190px;padding:28px;border-radius:20px;
+  background:linear-gradient(110deg,#b8f36b35,#9b83e535);
+  display:flex;flex-direction:column;justify-content:center;
+}
+.hero h1 {font-size:42px;margin:8px 0}
+.hero p {color:var(--muted)}
+.primary {
+  background:var(--accent);color:#182016;
+  border-radius:30px;padding:12px 20px;font-weight:bold;
+  width:max-content;
+}
+h2 {margin-top:30px}
+.grid {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+  gap:15px;
+}
+.card {
+  background:#ffffff0d;padding:13px;border-radius:15px;
+  cursor:pointer;transition:.2s;
+}
+.card:hover {background:#ffffff1b;transform:translateY(-3px)}
+.cover {
+  aspect-ratio:1;border-radius:12px;
+  background:linear-gradient(135deg,#b8f36b,#425c49);
+  display:grid;place-items:center;font-size:42px;
+  overflow:hidden;margin-bottom:12px;
+}
+.cover img {width:100%;height:100%;object-fit:cover}
+.card p {color:var(--muted);font-size:12px}
+.track {
+  display:flex;align-items:center;gap:12px;
+  padding:12px;border-radius:10px;
+}
+.track:hover {background:#ffffff12}
+.track-info {flex:1;min-width:0}
+.track-info b,.track-info small {
+  display:block;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.track-info small {color:var(--muted);margin-top:4px}
+.track button {background:transparent;color:var(--accent)}
+.player {
+  grid-column:1/-1;display:flex;align-items:center;
+  justify-content:space-between;padding:12px 20px;gap:15px;
+}
+.song {display:flex;align-items:center;gap:12px;min-width:0}
+.song-art {
+  width:52px;height:52px;border-radius:10px;
+  background:#344a39;display:grid;place-items:center;
+  font-size:22px;overflow:hidden;
+}
+.song-art img {width:100%;height:100%;object-fit:cover}
+.song-info {min-width:0}
+.song-info b,.song-info small {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-info small {color:var(--muted);margin-top:4px}
+.controls {display:flex;align-items:center;gap:17px}
+.controls button {background:none;font-size:18px}
+.play {
+  background:var(--accent)!important;color:#182016;
+  width:38px;height:38px;border-radius:50%;
+}
+.progress {display:flex;align-items:center;gap:8px;margin-top:8px}
+.progress input {width:220px}
+.volume {width:90px}
+.page {display:none}
+.page.active {display:block}
+.settings {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+}
+.setting {background:#ffffff0d;padding:17px;border-radius:14px}
+.setting label {display:block;margin-bottom:12px}
+.setting input {width:100%}
+.setting button,.secondary {
+  background:#ffffff16;padding:10px 13px;border-radius:9px;
+}
+.empty {color:var(--muted);padding:30px;text-align:center}
+@media(max-width:700px) {
+  .app {grid-template-columns:1fr;grid-template-rows:1fr 75px}
+  .sidebar {display:none}
+  .player {padding:8px}
+  .controls {gap:8px}
+  .progress input {width:100px}
+  .volume {display:none}
+  .content {padding:15px}
+  .hero h1 {font-size:32px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar">
+  <div class="logo">♫ <span>RIN SPACE</span></div>
+  <div class="nav">
+    <button onclick="showPage('home')">⌂ Home</button>
+    <button onclick="showPage('library')">▤ Library</button>
+    <button onclick="showPage('liked')">♡ Liked songs</button>
+    <button onclick="showPage('playlists')">▧ Playlists</button>
+    <button onclick="showPage('settings')">⚙ Appearance</button>
+  </div>
+  <button class="primary" onclick="document.getElementById('files').click()">＋ Add music</button>
+</aside>
+
+<main class="main">
+  <header class="top">
+    <b>YOUR MUSIC SPACE</b>
+    <input class="search" id="search" placeholder="Search music..." oninput="searchMusic()">
+  </header>
+
+  <div class="content">
+
+    <section id="home" class="page active">
+      <div class="hero">
+        <small>WELCOME TO RIN SPACE</small>
+        <h1>Your sound.<br>Your space.</h1>
+        <p>A personal music player made for you.</p>
+        <button class="primary" onclick="document.getElementById('files').click()">Add your music ♫</button>
+      </div>
+      <h2>Recently added</h2>
+      <div id="recent"></div>
+    </section>
+
+    <section id="library" class="page">
+      <h1>Your library</h1>
+      <div id="libraryList"></div>
+    </section>
+
+    <section id="liked" class="page">
+      <h1>Liked songs ♡</h1>
+      <div id="likedList"></div>
+    </section>
+
+    <section id="playlists" class="page">
+      <h1>Your playlists</h1>
+      <button class="primary" onclick="createPlaylist()">＋ Create playlist</button>
+      <div class="grid" id="playlistGrid"></div>
+      <div id="playlistSongs"></div>
+    </section>
+
+    <section id="settings" class="page">
+      <h1>Appearance studio</h1>
+      <div class="settings">
+        <div class="setting">
+          <label>Accent color</label>
+          <input type="color" value="#b8f36b" oninput="change('--accent',this.value)">
+        </div>
+        <div class="setting">
+          <label>Background color</label>
+          <input type="color" value="#101713" oninput="change('--bg',this.value)">
+        </div>
+        <div class="setting">
+          <label>Panel color</label>
+          <input type="color" value="#19251e" oninput="change('--panel',this.value)">
+        </div>
+        <div class="setting">
+          <label>Corner roundness</label>
+          <input type="range" min="0" max="35" value="18"
+            oninput="change('--radius',this.value+'px')">
+        </div>
+        <div class="setting">
+          <label>Custom wallpaper</label>
+          <button onclick="document.getElementById('wallpaper').click()">Choose image</button>
+        </div>
+        <div class="setting">
+          <label>Reset appearance</label>
+          <button onclick="location.reload()">Reset everything</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="player">
+  <div class="song">
+    <div class="song-art" id="art">♫</div>
+    <div class="song-info">
+      <b id="songTitle">Nothing playing</b>
+      <small id="songArtist">Choose a song</small>
+    </div>
+    <button onclick="likeCurrent()">♡</button>
+  </div>
+
+  <div>
+    <div class="controls">
+      <button onclick="previous()">◀|</button>
+      <button class="play" onclick="togglePlay()" id="playButton">▶</button>
+      <button onclick="next()">|▶</button>
+    </div>
+    <div class="progress">
+      <small id="elapsed">0:00</small>
+      <input id="seek" type="range" min="0" max="1000" value="0"
+        oninput="seekMusic(this.value)">
+      <small id="duration">0:00</small>
+    </div>
+  </div>
+
+  <div>
+    <input class="volume" type="range" min="0" max="1" step=".01"
+      value=".8" oninput="audio.volume=this.value">
+  </div>
+</footer>
+</div>
+
+<input type="file" id="files" accept="audio/*" multiple hidden>
+<input type="file" id="wallpaper" accept="image/*" hidden>
+<audio id="audio"></audio>
+
+<script>
+const audio = document.getElementById('audio');
+let songs = [];
+let current = -1;
+let playlists = [];
+let activePlaylist = -1;
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id === 'library') renderList('libraryList',songs);
+  if(id === 'liked') renderList('likedList',songs.filter(s=>s.liked));
+  if(id === 'playlists') renderPlaylists();
+}
+
+function change(property,value) {
+  document.documentElement.style.setProperty(property,value);
+}
+
+document.getElementById('files').addEventListener('change',e=>{
+  [...e.target.files].forEach(file=>{
+    if(!file.type.startsWith('audio/')) return;
+    let name=file.name.replace(/\.[^.]+$/,'');
+    let parts=name.split(' - ');
+    songs.push({
+      name:parts.length>1?parts.slice(1).join(' - '):name,
+      artist:parts.length>1?parts[0]:'Local file',
+      url:URL.createObjectURL(file),
+      liked:false
+    });
+  });
+  renderAll();
+});
+
+function playSong(index) {
+  current=index;
+  audio.src=songs[index].url;
+  audio.play();
+  updatePlayer();
+}
+
+function togglePlay() {
+  if(current===-1) {
+    if(songs.length) playSong(0);
+    return;
+  }
+  if(audio.paused) audio.play();
+  else audio.pause();
+}
+
+function next() {
+  if(songs.length) playSong((current+1)%songs.length);
+}
+function previous() {
+  if(songs.length) playSong((current-1+songs.length)%songs.length);
+}
+
+audio.addEventListener('play',updatePlayer);
+audio.addEventListener('pause',updatePlayer);
+audio.addEventListener('ended',next);
+
+function updatePlayer() {
+  let song=songs[current];
+  document.getElementById('songTitle').textContent=song?.name||'Nothing playing';
+  document.getElementById('songArtist').textContent=song?.artist||'Choose a song';
+  document.getElementById('playButton').textContent=audio.paused?'▶':'Ⅱ';
+}
+
+function renderList(id,list) {
+  const el=document.getElementById(id);
+  if(!list.length) {
+    el.innerHTML='<div class="empty">No songs yet. Add music to get started!</div>';
+    return;
+  }
+  el.innerHTML=list.map(song=>{
+    let index=songs.indexOf(song);
+    return `<div class="track">
+      <span>♫</span>
+      <div class="track-info">
+        <b>${escapeHTML(song.name)}</b>
+        <small>${escapeHTML(song.artist)}</small>
+      </div>
+      <button onclick="playSong(${index})">▶</button>
+      <button onclick="toggleLike(${index})">${song.liked?'♥':'♡'}</button>
+    </div>`;
+  }).join('');
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function renderAll() {
+  renderList('recent',songs.slice(-5).reverse());
+  renderList('libraryList',songs);
+  renderList('likedList',songs.filter(s=>s.liked));
+  updatePlayer();
+}
+
+function toggleLike(i) {
+  songs[i].liked=!songs[i].liked;
+  renderAll();
+}
+function likeCurrent() {
+  if(current>=0) toggleLike(current);
+}
+
+function searchMusic() {
+  let q=document.getElementById('search').value.toLowerCase();
+  showPage('library');
+  renderList('libraryList',songs.filter(s=>
+    (s.name+' '+s.artist).toLowerCase().includes(q)
+  ));
+}
+
+function createPlaylist() {
+  let name=prompt('Playlist name?');
+  if(!name?.trim()) return;
+  playlists.push({name:name.trim(),songs:[]});
+  renderPlaylists();
+}
+
+function renderPlaylists() {
+  document.getElementById('playlistGrid').innerHTML=playlists.map((p,i)=>
+    `<div class="card" onclick="openPlaylist(${i})">
+      <div class="cover">▧</div>
+      <b>${escapeHTML(p.name)}</b>
+      <p>${p.songs.length} songs</p>
+    </div>`
+  ).join('');
+}
+
+function openPlaylist(i) {
+  activePlaylist=i;
+  let p=playlists[i];
+  let el=document.getElementById('playlistSongs');
+  el.innerHTML=`<h2>${escapeHTML(p.name)}</h2>
+    <button class="secondary" onclick="addCurrentToPlaylist()">Add current song</button>`;
+  let list=document.createElement('div');
+  el.appendChild(list);
+  list.id='activePlaylistSongs';
+  renderList('activePlaylistSongs',p.songs);
+}
+
+function addCurrentToPlaylist() {
+  if(current<0||activePlaylist<0) return;
+  let p=playlists[activePlaylist];
+  if(!p.songs.includes(songs[current])) p.songs.push(songs[current]);
+  openPlaylist(activePlaylist);
+}
+
+function seekMusic(value) {
+  if(audio.duration) audio.currentTime=value/1000*audio.duration;
+}
+
+audio.addEventListener('timeupdate',()=>{
+  if(!audio.duration) return;
+  document.getElementById('seek').value=audio.currentTime/audio.duration*1000;
+  document.getElementById('elapsed').textContent=formatTime(audio.currentTime);
+  document.getElementById('duration').textContent=formatTime(audio.duration);
+});
+
+function formatTime(t) {
+  if(!Number.isFinite(t)) return '0:00';
+  return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+}
+
+document.getElementById('wallpaper').addEventListener('change',e=>{
+  let file=e.target.files[0];
+  if(file) {
+    let url=URL.createObjectURL(file);
+    document.querySelector('.main').style.backgroundImage=
+      `linear-gradient(#101713aa,#101713dd),url("${url}")`;
+    document.querySelector('.main').style.backgroundSize='cover';
+  }
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.code==='Space') {e.preventDefault();togglePlay();}
+  if(e.key==='ArrowRight') audio.currentTime+=5;
+  if(e.key==='ArrowLeft') audio.currentTime=Math.max(0,audio.currentTime-5);
+});
+
+renderAll();
+</script>
+</body>
+</html>
